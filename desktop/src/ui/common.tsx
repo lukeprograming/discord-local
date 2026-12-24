@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Availability, UserPublic } from '../../../shared/protocol.ts';
 import { app } from '../app.ts';
+import { iconFor, useTheme } from '../theme.ts';
 
 const COLORS = ['#5865f2', '#3ba55c', '#faa61a', '#ed4245', '#eb459e', '#00a8fc', '#9b59b6', '#1abc9c'];
 
@@ -25,11 +26,13 @@ export function Avatar({
   speaking?: boolean;
   availability?: Availability;
 }) {
+  const theme = useTheme();
+  const icon = theme === 'corvo' && user ? iconFor(user.id) : null;
   const letter = (user?.display_name ?? '?').trim().charAt(0).toUpperCase();
   const cls = online ? (availability && availability !== 'online' ? availability : 'on') : 'off';
   return (
     <span className={`avatar ${speaking ? 'speaking' : ''}`} style={{ width: size, height: size, background: user ? colorFor(user.id) : '#4e5058', fontSize: size * 0.42 }}>
-      {letter}
+      {icon ? <span className="theme-icon" aria-hidden dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 100 100">${icon.svg}</svg>` }} /> : letter}
       {online !== undefined && <span className={`presence ${cls}`} title={online ? AVAIL_TITLE[availability ?? 'online'] : 'Offline'} />}
     </span>
   );

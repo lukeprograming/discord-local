@@ -1,0 +1,87 @@
+/* Tema "Corvo Cinza": cinza escuro, vermelho e cantos chanfrados. Só vale com data-theme="corvo".
+   Sem corner-shape (WebView antigo) os cantos ficam arredondados, sem quebrar nada. */
+
+:root[data-theme='corvo'] {
+  --bg-app: #0c0d0f;
+  --bg-0: #101114;
+  --bg-1: #15161a;
+  --bg-2: #1d1f23;
+  --bg-3: #292b31;
+  --bg-hover: #24262b;
+  --border: #33363d;
+  --line: #5a5e67;
+  --text: #b9bcc4;
+  --text-strong: #d6d8dd;
+  --muted: #868b95;
+  --accent: #b81c2a;
+  --accent-hover: #cf2736;
+  --accent-soft: #32131a;
+  --accent-text: #ee6a75; /* vermelho legível como texto */
+  --green: #2f9e60;
+  --red: #b81c2a;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+[data-theme='corvo'] *, [data-theme='corvo'] *::before, [data-theme='corvo'] *::after { corner-shape: bevel; }
+
+/* painéis e botões: corte em cima à esquerda e embaixo à direita */
+[data-theme='corvo'] :is(.sidebar, .chat, .page, .rpanel, .call-panel, .call-person, .main > .empty, .modal, .playerbar, .composer-box, .tab, .item, .nav-item, .file-card, .link-card, .poll-card, .reminder-card, .voice-msg, .toast, .incoming, .theme-card, .settings-cat, .rpanel-tab, .call-btn, button.primary, button.danger, .mini) { corner-shape: bevel square; }
+[data-theme='corvo'] :is(.item, .nav-item, .settings-cat, .rpanel-tab, .tab, .call-btn, button.primary, button.danger) { border-radius: 9px; }
+[data-theme='corvo'] :is(.cbox-btn, .send-btn, .circle-btn, .round, .voice-play, .tile-btn, .pbtn) { border-radius: 26%; }
+[data-theme='corvo'] :is(input[type='range'], input[type='checkbox'], input[type='radio']) { corner-shape: round; }
+
+/* textos: nada de branco puro, e vermelho claro o bastante para ler */
+[data-theme='corvo'] :is(button.primary, button.danger, .badge, .call-btn, .round.on, .round.red, .round.green, .send-btn, .voice-play, .chip.on, .bell-dot, .rec-badge, .live-badge) { color: #e2e3e7; }
+[data-theme='corvo'] :is(a, button.link, button.icon.on, .link-title, .state-icon.live) { color: var(--accent-text); }
+[data-theme='corvo'] .add-person { color: var(--accent-text); }
+[data-theme='corvo'] :is(.file-icon, .page-icon) { color: var(--accent-text); }
+
+/* avatares: o ícone já traz a moldura na cor da pessoa */
+[data-theme='corvo'] .avatar:has(.theme-icon) { background: none !important; }
+.theme-icon { display: grid; place-items: center; width: 100%; height: 100%; }
+.theme-icon svg { width: 94%; height: 94%; display: block; }
+[data-theme='corvo'] .avatar:has(.theme-icon).speaking { box-shadow: none; filter: drop-shadow(0 0 3px var(--green)) drop-shadow(0 0 1px var(--green)); }
+[data-theme='corvo'] .avatar-stack .avatar + .avatar { box-shadow: none; }
+[data-theme='corvo'] .group-avatar { border-radius: 9px; background: var(--bg-3); }
+[data-theme='corvo'] .presence { right: -3px; bottom: -3px; width: 14px; height: 14px; border-width: 2px; }
+
+/* barra de título */
+[data-theme='corvo'] .titlebar { background: var(--bg-0); border-bottom: 1px solid var(--border); }
+[data-theme='corvo'] .tb-logo { background: none; }
+.tb-stripes { width: 56px; height: 7px; margin-left: 8px; background: repeating-linear-gradient(-45deg, var(--accent) 0 3px, transparent 3px 8px); }
+
+/* lateral */
+[data-theme='corvo'] .side-section .section-toggle::before { content: ''; width: 3px; height: 11px; margin-right: 3px; background: var(--accent); corner-shape: square; }
+[data-theme='corvo'] :is(.item, .nav-item).active { box-shadow: inset 0 0 0 1px #6d1c27, inset 4px 0 var(--accent); }
+
+/* chat */
+[data-theme='corvo'] .chat { position: relative; isolation: isolate; }
+[data-theme='corvo'] .chat-header { position: relative; }
+[data-theme='corvo'] .chat-header::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 88px; height: 2px; background: var(--accent); }
+[data-theme='corvo'] .chat::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%2210%2014%2084%2080%22%3E%3Cpath%20d%3D%22M50%2090%20L27%2072%20L38%2061%20L18%2063%20L31%2051%20L14%2046%20L30%2039%20L38%2025%20L55%2018%20L68%2028%20L73%2035%20L65%2038%20L68%2042%20L60%2057%20L63%2072%20Z%22%20fill%3D%22%238d929c%22/%3E%3Cpath%20d%3D%22M73%2035%20L91%2047%20L68%2042%20L65%2038%20Z%22%20fill%3D%22%238d929c%22/%3E%3Cpath%20d%3D%22M66%2045%20L82%2048%20L64%2054%20Z%22%20fill%3D%22%238d929c%22/%3E%3Cpath%20d%3D%22M48%2032%20L61%2034%20L52%2039%20Z%22%20fill%3D%22%238d929c%22/%3E%3Cpath%20d%3D%22M31%2051%20L48%2047%20M38%2061%20L52%2054%20M43%2073%20L55%2063%22%20fill%3D%22none%22%20stroke%3D%22%23101114%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22miter%22/%3E%3C/svg%3E") center 58% / 170px no-repeat; opacity: 0.05; pointer-events: none; }
+[data-theme='corvo'] .composer-box { border-color: var(--line); }
+[data-theme='corvo'] .day-sep span { letter-spacing: 0.12em; text-transform: uppercase; font-size: 11px; font-weight: 700; }
+[data-theme='corvo'] .msg.mention-me { background: #24161a; box-shadow: inset 3px 0 var(--accent); }
+[data-theme='corvo'] .mention { background: var(--accent-soft); color: var(--accent-text); }
+[data-theme='corvo'] .msg.flash { background: #3a1a21 !important; }
+[data-theme='corvo'] .msg.replying { background: #21161a; }
+[data-theme='corvo'] .reaction.mine { background: var(--accent-soft); }
+[data-theme='corvo'] .poll-bar { background: rgba(184, 28, 42, 0.3); }
+[data-theme='corvo'] .poll-opt.lead .poll-bar { background: rgba(184, 28, 42, 0.5); }
+[data-theme='corvo'] :is(.call-btn) { background: var(--accent); }
+[data-theme='corvo'] .call-person.speaking { border-color: #8d929c; }
+
+/* seletor de tema (Configurações, Aparência) */
+.theme-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
+.theme-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 14px; background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; }
+.theme-card.on { border-color: var(--accent); }
+.theme-swatches { display: flex; gap: 4px; margin-bottom: 6px; }
+.theme-swatches i { width: 26px; height: 18px; border: 1px solid var(--border); border-radius: 4px; }
+
+/* controles deslizantes: a trilha nativa fica branca com destaque escuro */
+[data-theme='corvo'] input[type='range'] { appearance: none; height: 18px; padding: 0; background: linear-gradient(var(--line), var(--line)) center / 100% 4px no-repeat; }
+[data-theme='corvo'] input[type='range']::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 4px; corner-shape: bevel; background: var(--accent-hover); }
+[data-theme='corvo'] input[type='checkbox'], [data-theme='corvo'] input[type='radio'] { accent-color: var(--accent-hover); }
+
+[data-theme='corvo'] * { scrollbar-width: thin; scrollbar-color: var(--bg-3) transparent; }
+[data-theme='corvo'] .section-toggle { white-space: nowrap; }

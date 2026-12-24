@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppWindow, FolderOpen, Keyboard, Mic, Music, RefreshCw, Server, UserRound, X } from 'lucide-react';
+import { AppWindow, FolderOpen, Keyboard, Mic, Music, Palette, RefreshCw, Server, UserRound, X } from 'lucide-react';
 import { app, errorMessage, micSettings, useApp } from '../app.ts';
 import { accelFromEvent, hotkeyOf, prettyAccel } from '../hotkeys.ts';
 import { MIC_SAMPLE_RATE, MicProcessor, micConstraints, type NoiseMode } from '../mic.ts';
+import { setTheme, THEMES, useTheme } from '../theme.ts';
 import { UpdateSection } from './Update.tsx';
 import type { NetInterface } from '../native.d.ts';
 import type { InviteInfo } from '../../../shared/protocol.ts';
 
-export type SettingsCategory = 'audio' | 'shortcuts' | 'media' | 'share' | 'server' | 'window' | 'updates' | 'account';
+export type SettingsCategory = 'audio' | 'shortcuts' | 'media' | 'share' | 'server' | 'theme' | 'window' | 'updates' | 'account';
 
 export function Settings({ onClose, initial = 'audio' }: { onClose: () => void; initial?: SettingsCategory }) {
   const profile = useApp((s) => s.profile)!;
@@ -45,6 +46,7 @@ export function Settings({ onClose, initial = 'audio' }: { onClose: () => void; 
         ]
       : []),
     { id: 'server', label: profile.role === 'host' ? 'Servidor (host)' : 'Servidor', Icon: Server },
+    { id: 'theme', label: 'Aparência', Icon: Palette },
     ...(!mobile && window.native.winSetNativeFrame ? [{ id: 'window' as const, label: 'Janela', Icon: AppWindow }] : []),
     { id: 'updates', label: 'Atualizações', Icon: RefreshCw },
     { id: 'account', label: 'Conta e dados', Icon: UserRound },
@@ -110,6 +112,7 @@ export function Settings({ onClose, initial = 'audio' }: { onClose: () => void; 
             {current.id === 'media' && <SpotifySection />}
             {current.id === 'share' && <SharedFolderSection />}
             {current.id === 'server' && (profile.role === 'host' ? <HostSection /> : <ServerAddress />)}
+            {current.id === 'theme' && <ThemeSection />}
             {current.id === 'window' && <WindowSection />}
             {current.id === 'updates' && <UpdateSection />}
             {current.id === 'account' && (
@@ -613,6 +616,30 @@ function SpotifySection() {
           <button onClick={() => window.native.spotifyLogin?.().then(refresh)}>🟢 Entrar no Spotify</button>
         )}
       </div>
+    </>
+  );
+}
+
+/** Tema visual: vale na hora e fica só neste aparelho. */
+function ThemeSection() {
+  const theme = useTheme();
+  return (
+    <>
+      <h4>Tema</h4>
+      <div className="theme-list" role="radiogroup" aria-label="Tema">
+        {THEMES.map((t) => (
+          <button key={t.id} role="radio" aria-checked={theme === t.id} className={`theme-card ${theme === t.id ? 'on' : ''}`} onClick={() => setTheme(t.id)}>
+            <span className="theme-swatches" aria-hidden>
+              {t.colors.map((c) => (
+                <i key={c} style={{ background: c }} />
+              ))}
+            </span>
+            <strong>{t.name}</strong>
+            <small className="muted">{t.hint}</small>
+          </button>
+        ))}
+      </div>
+      <p className="muted small">Muda só o visual, e só neste aparelho.</p>
     </>
   );
 }

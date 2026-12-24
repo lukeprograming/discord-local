@@ -4,6 +4,8 @@
 import { Copy, MessagesSquare, Minus, Square, X } from 'lucide-react';
 import { useApp } from '../app.ts';
 import { useRecorder } from '../recorder.ts';
+import { THEME_ICONS } from '../theme-icons.ts';
+import { useTheme } from '../theme.ts';
 import { NotificationBell } from './Notifications.tsx';
 
 export function TitleBar() {
@@ -12,14 +14,16 @@ export function TitleBar() {
   const loggedIn = useApp((s) => !!s.profile?.token);
   const sharing = useApp((s) => !!s.call?.screen);
   const rec = useRecorder();
+  const theme = useTheme();
 
   return (
     <header className="titlebar" onDoubleClick={() => window.native.winToggleMaximize?.()}>
       <span className="tb-logo" aria-hidden>
-        <MessagesSquare size={15} />
+        {theme === 'corvo' ? <svg viewBox="0 0 100 100" width={20} dangerouslySetInnerHTML={{ __html: THEME_ICONS[0].svg }} /> : <MessagesSquare size={15} />}
       </span>
       <strong className="tb-name">Discord Local</strong>
       {version && <small className="tb-version">v{version}</small>}
+      {theme === 'corvo' && <span className="tb-stripes" aria-hidden />}
       <span className="tb-drag" />
       {sharing && <span className="live-badge tb-pill">AO VIVO</span>}
       {rec.recording && <span className="rec-badge tb-pill">REC</span>}
