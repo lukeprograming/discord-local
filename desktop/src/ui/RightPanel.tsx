@@ -3,11 +3,13 @@
 // call em que estou, de qualquer tela — antes elas se empilhavam dentro da call e
 // cobriam o chat.
 
-import { CircleDot, Dices, HeadphoneOff, Megaphone, MicOff, MonitorUp, Music, Stethoscope, Users, X } from 'lucide-react';
+import { useState } from 'react';
+import { CircleDot, Dices, HeadphoneOff, Megaphone, MicOff, MonitorUp, Music, Stethoscope, UserPlus, Users, X } from 'lucide-react';
 import type { Conversation } from '../../../shared/protocol.ts';
 import { app, useApp, type PanelTab } from '../app.ts';
 import { canRecord } from '../recorder.ts';
 import { Avatar } from './common.tsx';
+import { AddToGroup } from './Groups.tsx';
 import { BotPanel } from './YouTubeBot.tsx';
 import { GamesPanel } from './Games.tsx';
 import { SoundboardPanel } from './Soundboard.tsx';
@@ -75,6 +77,7 @@ export function RightPanel({ conversation }: { conversation: Conversation | null
 
 function People({ conversation }: { conversation: Conversation }) {
   const s = useApp((s) => s);
+  const [adding, setAdding] = useState(false);
   const meId = s.profile?.user.id;
   const call = s.calls[conversation.id];
   const online = (id: string) => id === meId || s.presences[id] === 'ONLINE';
@@ -110,6 +113,12 @@ function People({ conversation }: { conversation: Conversation }) {
         <h5>
           Membros ({members.length}) <small className="muted">· {members.filter((m) => online(m.id)).length} online</small>
         </h5>
+        {conversation.type === 'GROUP' && (
+          <button className="person add-person" disabled={s.connection !== 'online'} onClick={() => setAdding(true)}>
+            <UserPlus size={17} /> Adicionar pessoas
+          </button>
+        )}
+        {adding && <AddToGroup conversation={conversation} onClose={() => setAdding(false)} />}
         {members.map((m) => {
           const st = app.statusOf(m.id);
           const status = online(m.id) ? [st?.emoji, st?.text].filter(Boolean).join(' ') : 'offline';

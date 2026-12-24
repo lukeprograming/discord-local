@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AlarmClock, ArrowLeft, BarChart3, Bell, BellOff, Clock, FolderOpen, Hash, PanelRight, Paperclip, Pencil, Phone, Plus, Reply, SendHorizontal, SmilePlus, Star, Trash2, Volume2 } from 'lucide-react';
+import { AlarmClock, ArrowLeft, BarChart3, Bell, BellOff, Clock, FolderOpen, Hash, PanelRight, Paperclip, Pencil, Phone, Plus, Reply, SendHorizontal, SmilePlus, Star, Trash2, UserPlus, Volume2 } from 'lucide-react';
 import { REACTIONS, type Conversation } from '../../../shared/protocol.ts';
 import { materialize, snippet, type RawMessage, type ViewMessage } from '../messages.ts';
 import { LinkPreviews } from './LinkPreview.tsx';
 import { PollCard, PollModal, ReminderCard, ReminderModal, handleSlash } from './Extras.tsx';
 import { SharedFolder } from './SharedFolder.tsx';
+import { AddToGroup } from './Groups.tsx';
 import { app, useApp } from '../app.ts';
 import { Avatar, formatTime } from './common.tsx';
 import { VoiceMessage, VoiceRecorder } from './Voice.tsx';
@@ -23,6 +24,7 @@ export function Chat({ conversation, hidden = false }: { conversation: Conversat
   const fileInput = useRef<HTMLInputElement>(null);
   const [extras, setExtras] = useState<null | 'menu' | 'poll' | 'reminder'>(null);
   const [folderOf, setFolderOf] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -202,6 +204,7 @@ export function Chat({ conversation, hidden = false }: { conversation: Conversat
       }}
     >
       {folderOf && <SharedFolder userId={folderOf} onClose={() => setFolderOf(null)} />}
+      {adding && <AddToGroup conversation={conversation} onClose={() => setAdding(false)} />}
       {dragging && <div className="drop-hint">Solte para enviar para {app.conversationTitle(conversation)}</div>}
       <header className="chat-header">
         <button className="icon back-btn" title="Voltar" aria-label="Voltar" onClick={() => app.select(null)}>
@@ -231,6 +234,11 @@ export function Chat({ conversation, hidden = false }: { conversation: Conversat
         >
           <Star size={18} fill={app.isFavConversation(conversation.id) ? 'currentColor' : 'none'} />
         </button>
+        {conversation.type === 'GROUP' && (
+          <button className="icon" title="Adicionar pessoas ao grupo" aria-label="Adicionar pessoas ao grupo" disabled={s.connection !== 'online'} onClick={() => setAdding(true)}>
+            <UserPlus size={18} />
+          </button>
+        )}
         {peer && (
           <button className="icon" title={`Pasta compartilhada de ${peer.display_name}`} disabled={s.connection !== 'online'} aria-label="Pasta compartilhada" onClick={() => setFolderOf(peer.id)}>
             <FolderOpen size={18} />

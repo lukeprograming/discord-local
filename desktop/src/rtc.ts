@@ -191,6 +191,15 @@ export class CallSession {
     }));
   }
 
+  /** Voz de cada pessoa em separado, sem o áudio das telas (ponte do Claude: transcrição). */
+  voiceStreams(): { id: string; userId: string; stream: MediaStream }[] {
+    return [...this.peers.entries()].flatMap(([connectionId, p]) =>
+      [...p.audios.values()]
+        .filter((a) => !a.stream.getVideoTracks().length)
+        .map((a) => ({ id: `${connectionId}:${a.stream.id}`, userId: p.userId, stream: a.stream })),
+    );
+  }
+
   /** Mudou volume/sensibilidade do meu microfone nas Configurações. */
   setMicSettings(s: MicSettings): void {
     this.opts.mic = s;

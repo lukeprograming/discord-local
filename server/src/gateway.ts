@@ -225,6 +225,12 @@ export class Gateway {
     this.sendToMembers(conv.id, 'conversation.upsert', { conversation: conv });
   }
 
+  /** Conta para `to` a presença e o status de `about`. */
+  private introduce(to: string, about: string): void {
+    this.sendToUser(to, 'presence.update', { user_id: about, status: this.isOnline(about) ? 'ONLINE' : 'OFFLINE' });
+    this.sendToUser(to, 'status.update', { user_id: about, status: this.db.status(about) });
+  }
+
   // ---- calls ----
 
   private leaveCall(conversationId: string, connectionId: string): void {
@@ -353,6 +359,31 @@ export class Gateway {
       if (!members.length) throw new ClientError('escolha pelo menos um amigo');
       const conversation = this.db.tx(() => this.db.createGroup(conn.user.id, name, members));
       this.upsertConversation(conversation);
+      return { conversation };
+    },
+
+    'group.add': (conn, d) => {
+      const conversationId = this.requireMember(d.conversation_id, conn.user.id);
+      if (this.db.conversation(conversationId)?.type !== 'GROUP') throw new ClientError('só dá pra adicionar gente em grupos');
+      const before = this.db.memberIds(conversationId);
+      const friends = new Set(this.db.acceptedFriendIds(conn.user.id));
+      const added = Array.isArray(d.member_ids)
+        ? [...new Set(d.member_ids)].filter((id) => friends.has(id) && !before.includes(id))
+        : [];
+      if (!added.length) throw new ClientError('escolha pelo menos um amigo que ainda não está no grupo');
+      const conversation = this.db.tx(() => this.db.addMembers(conversationId, added));
+      this.upsertConversation(conversation);
+      // Quem entrou pode não conhecer os outros ainda: presença e status dos dois lados.
+      for (const id of added) {
+        for (const other of conversation.members) {
+          if (other.id === id) continue;
+          this.introduce(id, other.id);
+          this.introduce(other.id, id);
+        }
+      }
+      // Call rolando: quem acabou de entrar já vê e pode participar.
+      const call = this.calls.info(conversationId);
+      if (call) for (const id of added) this.sendToUser(id, 'call.update', { call });
       return { conversation };
     },
 

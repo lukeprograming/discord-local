@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+// Linha de comando da ponte (ver README.md nesta pasta).
+const { spawn, execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const net = require('node:net');
+const path = require('node:path');
+const pastas = require('./pastas.cjs');
+
+const desktop = path.join(__dirname, '..');
+const AJUDA = `uso:
+  claude-na-call instalar                       prepara a transcrição (uma vez)
+  claude-na-call entrar ["Sala geral"]          entra na call e começa a transcrever
+  claude-na-call falar voz.mp3 ["texto falado"] fala o áudio na call (volta quando terminar)
+  claude-na-call calar                          para de falar agora
+  claude-na-call estado                         quem está na call
+  claude-na-call sair
+transcrição ao vivo: tail -F ${pastas.atual}`;
+
+function pedir(m) {
+  return new Promise((ok, ko) => {
+    let dados = '';
+    const c = net.connect(pastas.socket, () => c.end(JSON.stringify(m)));
+    c.setEncoding('utf8').on('data', (d) => (dados += d));
+    c.on('error', ko);
+    c.on('end', () => {
+      try {
+        const r = JSON.parse(dados);
+        if (r.ok) ok(r.d);
+        else ko(new Error(r.erro));
+      } catch {
+        ko(new Error('a ponte fechou sem responder; veja ' + pastas.log));
+      }
+    });
+  });
+}
+
+const vivo = () =>
+  new Promise((ok) => {
+    const c = net.connect(pastas.socket, () => (c.destroy(), ok(true)));
+    c.on('error', () => ok(false));
+  });
+
+function instalar() {
+  const python = path.join(pastas.venv, 'bin', 'python');
+  if (!fs.existsSync(python)) execFileSync('python3', ['-m', 'venv', pastas.venv], { stdio: 'inherit' });
+  execFileSync(python, ['-m', 'pip', 'install', '-q', 'faster-whisper'], { stdio: 'inherit' });
+  execFileSync(python, ['-c', 'from faster_whisper import WhisperModel; WhisperModel("small", device="cpu", compute_type="int8")'], { stdio: 'inherit' });
+  compilar();
+}
+
+const compilar = () =>
+  execFileSync(path.join(desktop, 'node_modules', '.bin', 'vite'), ['build', '-c', 'vite.ponte.config.ts', '--logLevel', 'warn'], { cwd: desktop, stdio: 'inherit' });
+
+async function ligar() {
+  if (await vivo()) return;
+  if (!fs.existsSync(path.join(pastas.venv, 'bin', 'python'))) throw new Error('falta preparar: rode "claude-na-call instalar"');
+  if (!fs.existsSync(path.join(__dirname, 'dist', 'index.html'))) compilar();
+  fs.mkdirSync(pastas.dir, { recursive: true, mode: 0o700 });
+  const log = fs.openSync(pastas.log, 'w', 0o600);
+  const env = { ...process.env };
+  delete env.ELECTRON_RUN_AS_NODE;
+  spawn(require(path.join(desktop, 'node_modules', 'electron')), [path.join(__dirname, 'main.cjs')], { detached: true, stdio: ['ignore', log, log], env }).unref();
+  for (let i = 0; i < 100; i++) {
+    if (await vivo()) return;
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  throw new Error('a ponte não abriu; veja ' + pastas.log);
+}
+
+async function main([cmd, a, b]) {
+  if (cmd === 'instalar') return instalar();
+  if (cmd === 'entrar') {
+    const nova = !(await vivo());
+    await ligar();
+    try {
+      const r = await pedir({ cmd, conversa: a });
+      return console.log(`na call: ${r.conversa}\ntranscrição: ${r.transcricao}`);
+    } catch (e) {
+      if (nova) await pedir({ cmd: 'sair' }).catch(() => {});
+      throw e;
+    }
+  }
+  if (!['falar', 'calar', 'estado', 'sair'].includes(cmd)) return console.log(AJUDA);
+  if (!(await vivo())) throw new Error('não estou em nenhuma call (use "claude-na-call entrar")');
+  if (cmd === 'falar') {
+    if (!a) throw new Error('faltou o arquivo de áudio');
+    const r = await pedir({ cmd, arquivo: path.resolve(a), texto: b });
+    return console.log(r.interrompido ? 'interrompido' : `falado (${r.segundos.toFixed(1)} s)`);
+  }
+  const r = await pedir({ cmd });
+  console.log(cmd === 'estado' ? JSON.stringify(r, null, 2) : 'ok');
+}
+
+main(process.argv.slice(2)).catch((e) => {
+  console.error('erro:', e.message);
+  process.exit(1);
+});

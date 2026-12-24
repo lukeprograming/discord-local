@@ -5,7 +5,7 @@ nenhum serviço na nuvem. Um de vocês é o **host** (o servidor roda dentro do 
 dele) e os outros se conectam pela VPN que vocês já usam: Tailscale, ZeroTier,
 Hamachi, Radmin VPN etc.
 
-- Amigos, mensagens diretas e grupos
+- Amigos, mensagens diretas e grupos (dá pra adicionar gente depois)
 - Call de voz (2–3 pessoas) com mudo, ensurdecer e indicador de quem está falando
 - Transmissão de tela até 1080p 60fps (no Windows, com o áudio do PC)
 - **Local-first:** o histórico fica no computador de cada um e dá pra ler offline.

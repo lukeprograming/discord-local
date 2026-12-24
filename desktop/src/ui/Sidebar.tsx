@@ -17,6 +17,7 @@ import {
 import { app, useApp, type Page } from '../app.ts';
 import type { Availability, Conversation } from '../../../shared/protocol.ts';
 import { Avatar, PromptModal } from './common.tsx';
+import { CreateGroup } from './Groups.tsx';
 import { Settings, type SettingsCategory } from './Settings.tsx';
 import { FavoriteMessages, Search } from './Search.tsx';
 import { UpdateBanner } from './Update.tsx';
@@ -327,57 +328,6 @@ export function Sidebar() {
         <RoomEditor room={roomPrompt.room} onClose={() => setRoomPrompt(null)} />
       )}
     </aside>
-  );
-}
-
-function CreateGroup({ onClose }: { onClose: () => void }) {
-  const friends = useApp((s) => s.friends).filter((f) => f.status === 'ACCEPTED');
-  const [name, setName] = useState('');
-  const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [error, setError] = useState('');
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    try {
-      await app.createGroup(name.trim(), [...picked]);
-      onClose();
-    } catch (err) {
-      setError((err as Error).message);
-    }
-  }
-
-  return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
-        <h3>Novo grupo</h3>
-        <label>
-          Nome
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={64} />
-        </label>
-        <h4>Membros</h4>
-        {friends.map((f) => (
-          <label key={f.user.id} className="check">
-            <input
-              type="checkbox"
-              checked={picked.has(f.user.id)}
-              onChange={(e) => {
-                const next = new Set(picked);
-                if (e.target.checked) next.add(f.user.id);
-                else next.delete(f.user.id);
-                setPicked(next);
-              }}
-            />
-            <Avatar user={f.user} size={24} /> {f.user.display_name}
-          </label>
-        ))}
-        {!friends.length && <p className="muted small">Adicione amigos primeiro.</p>}
-        {error && <div className="error">{error}</div>}
-        <div className="modal-actions">
-          <button type="button" onClick={onClose}>Cancelar</button>
-          <button className="primary" disabled={!name.trim() || !picked.size}>Criar</button>
-        </div>
-      </form>
-    </div>
   );
 }
 

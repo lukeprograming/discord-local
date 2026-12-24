@@ -471,6 +471,13 @@ export class Db {
     return this.conversation(id)!;
   }
 
+  addMembers(conversationId: string, userIds: string[]): Conversation {
+    const ins = this.db.prepare('INSERT OR IGNORE INTO conversation_members (conversation_id, user_id, joined_at) VALUES (?, ?, ?)');
+    const now = Date.now();
+    for (const u of userIds) ins.run(conversationId, u, now);
+    return this.conversation(conversationId)!;
+  }
+
   // ---- messages / mailbox ----
 
   existingMessage(id: string): { conversation_id: string; sender_id: string; created_at: number } | undefined {

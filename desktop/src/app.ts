@@ -1029,6 +1029,15 @@ class App {
     this.select(conversation.id);
   }
 
+  async addToGroup(conversationId: string, memberIds: string[]): Promise<void> {
+    try {
+      await this.requireOnline().request('group.add', { conversation_id: conversationId, member_ids: memberIds });
+    } catch (e) {
+      if (/op desconhecida/.test((e as Error).message)) throw new Error('O host precisa atualizar o app para adicionar gente em grupos.');
+      throw e;
+    }
+  }
+
   async createInvite(): Promise<string> {
     const { code } = await this.requireOnline().request('invite.create', {});
     return code;

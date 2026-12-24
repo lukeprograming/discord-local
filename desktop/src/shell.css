@@ -458,3 +458,4 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   .playerbar .seek-wrap .player-time { display: none; }
   .pb-right > :not(:last-child) { display: none; }
 }
+.add-person { width: 100%; background: none; color: var(--accent); justify-content: flex-start; font-size: 14px; }

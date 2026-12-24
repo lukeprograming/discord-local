@@ -23,6 +23,7 @@ __pycache__/
 node_modules/
 server/data/
 desktop/dist/
+desktop/ponte/dist/
 desktop/release/
 desktop/electron/generated/
 

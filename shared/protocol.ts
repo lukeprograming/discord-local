@@ -250,6 +250,8 @@ export type ClientOps = {
   'friend.accept': { user_id: string };
   'friend.remove': { user_id: string };
   'group.create': { name: string; member_ids: string[] };
+  /** Qualquer membro do grupo põe amigos seus num grupo que já existe. */
+  'group.add': { conversation_id: string; member_ids: string[] };
   'message.send': {
     id: string;
     conversation_id: string;
@@ -289,6 +291,7 @@ export type ClientOps = {
 export type ClientOpResults = {
   'invite.create': { code: string };
   'group.create': { conversation: Conversation };
+  'group.add': { conversation: Conversation };
   'message.send': { message: Message };
   'room.create': { conversation: Conversation };
   'invite.list': { invites: InviteInfo[] };
